@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전세 vs 월세 실부담 비교 계산기</title>
+<meta name="description" content="전세대출 이자와 월세 세액공제까지 반영해 전세와 월세 중 어느 쪽 실부담이 더 적은지 계산합니다.">
+<style>
+  :root{
+    --bg:#f6f5f2; --card:#ffffff; --ink:#1c1c1a; --sub:#5c5b56;
+    --line:#e4e2dc; --accent:#1f5c4a; --accent-bg:#e6efe9;
+    --warn:#8a4b12; --warn-bg:#faf0e2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15161a; --card:#1d1f24; --ink:#e9e8e3; --sub:#a3a29c;
+      --line:#31333a; --accent:#6fbfa0; --accent-bg:#1c2b25;
+      --warn:#d9a15b; --warn-bg:#2b2013;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.6; padding:2rem 1rem 4rem;
+  }
+  .wrap{max-width:640px; margin:0 auto;}
+  h1{font-size:1.5rem; margin:0 0 .25rem;}
+  .lede{color:var(--sub); font-size:.92rem; margin:0 0 1.75rem;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:1.5rem; margin-bottom:1.25rem;
+  }
+  .card h2{font-size:1.02rem; margin:0 0 1rem; display:flex; align-items:center; gap:.4rem;}
+  .row{display:grid; grid-template-columns:1fr; gap:.9rem;}
+  label{display:block;}
+  .field{display:flex; flex-direction:column; gap:.35rem;}
+  .field span{font-size:.85rem; color:var(--sub);}
+  input{
+    font-size:1rem; padding:.6rem .7rem; border:1px solid var(--line);
+    border-radius:8px; background:transparent; color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  input:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .unit{font-size:.8rem; color:var(--sub);}
+  .result{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:.6rem 0; border-top:1px dashed var(--line);
+  }
+  .result:first-of-type{border-top:none;}
+  .result .num{font-weight:700; font-variant-numeric:tabular-nums;}
+  .verdict{
+    margin-top:1rem; padding:1rem 1.1rem; border-radius:10px;
+    background:var(--accent-bg); color:var(--accent); font-weight:600;
+    font-size:.98rem;
+  }
+  .note{
+    font-size:.82rem; color:var(--sub); background:var(--warn-bg);
+    border-left:3px solid var(--warn); padding:.8rem 1rem; border-radius:6px;
+    margin-top:1.5rem;
+  }
+  .note b{color:var(--warn);}
+  footer{margin-top:2rem; font-size:.78rem; color:var(--sub); text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>전세 vs 월세, 실부담 비교 계산기</h1>
+  <p class="lede">전세대출 이자와 월세 세액공제까지 반영해서 실제로 어느 쪽이 연간 얼마나 더 부담되는지 계산합니다. 외부로 전송되는 정보 없이 이 페이지 안에서만 계산됩니다.</p>
+
+  <div class="card">
+    <h2>🏠 전세로 산다면</h2>
+    <div class="row">
+      <div class="field">
+        <span>전세 보증금</span>
+        <input type="number" id="deposit" value="200000000" step="1000000" min="0">
+        <span class="unit">원</span>
+      </div>
+      <div class="field">
+        <span>전세자금대출 금리</span>
+        <input type="number" id="rate" value="3.5" step="0.1" min="0">
+        <span class="unit">% (연 이자율)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🏡 월세로 산다면</h2>
+    <div class="row">
+      <div class="field">
+        <span>월세</span>
+        <input type="number" id="rent" value="500000" step="10000" min="0">
+        <span class="unit">원 / 월</span>
+      </div>
+      <div class="field">
+        <span>월세 세액공제율</span>
+        <input type="number" id="credit" value="15" step="1" min="0" max="100">
+        <span class="unit">% — 총급여 조건에 따라 15% 또는 17%, 한도 연 75만원</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="resultCard">
+    <h2>📊 비교 결과 (연간)</h2>
+    <div class="result"><span>전세 실부담 (대출이자)</span><span class="num" id="rJeonse">-</span></div>
+    <div class="result"><span>월세 실부담 (세액공제 반영)</span><span class="num" id="rWolse">-</span></div>
+    <div class="verdict" id="rVerdict">계산 중…</div>
+  </div>
+
+  <div class="note">
+    <b>이 계산기가 보지 않는 것</b> — 전세보증금 반환 리스크, 전세자금대출 한도·심사 결과,
+    월세 세액공제는 무주택 세대주 등 별도 자격요건이 있고 한도(연 75만원)를 넘지 않습니다,
+    보증금 원금의 기회비용(전세금을 투자했을 때의 수익)은 포함하지 않습니다.
+    본 계산은 입력하신 숫자를 기계적으로 계산한 참고용 정보이며, 투자·자산 배분에 대한
+    권유가 아닙니다. 실제 계약 전에는 세무사·법률 전문가 확인을 권장합니다.
+  </div>
+
+  <footer>외부 서버로 전송되는 데이터 없음 · 오프라인에서도 동작</footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+  function calculate() {
+    const deposit = parseFloat($('deposit').value) || 0;
+    const rate = (parseFloat($('rate').value) || 0) / 100;
+    const rent = parseFloat($('rent').value) || 0;
+    const creditRate = (parseFloat($('credit').value) || 0) / 100;
+
+    const jeonseAnnualCost = deposit * rate;
+    const annualRent = rent * 12;
+    const taxCredit = Math.min(annualRent * creditRate, 750000);
+    const wolseAnnualCost = annualRent - taxCredit;
+
+    $('rJeonse').textContent = fmt(jeonseAnnualCost);
+    $('rWolse').textContent = fmt(wolseAnnualCost);
+
+    const diff = wolseAnnualCost - jeonseAnnualCost;
+    const verdict = $('rVerdict');
+    if (Math.abs(diff) < 1) {
+      verdict.textContent = '두 방식의 실부담액이 거의 같습니다.';
+    } else if (diff > 0) {
+      verdict.textContent = `→ 전세가 연 ${fmt(Math.abs(diff))} 더 유리합니다.`;
+    } else {
+      verdict.textContent = `→ 월세가 연 ${fmt(Math.abs(diff))} 더 유리합니다.`;
+    }
+  }
+
+  ['deposit','rate','rent','credit'].forEach(id => {
+    $(id).addEventListener('input', calculate);
+  });
+  calculate();
+</script>
+</body>
+</html>
